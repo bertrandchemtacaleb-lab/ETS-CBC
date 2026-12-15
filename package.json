@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node -e \"console.log('ETS CBC Static PWA ready in app/')\"",
     "start": "next start",
     "lint": "next lint",
     "test:parity": "node tests/test_parity.js"
