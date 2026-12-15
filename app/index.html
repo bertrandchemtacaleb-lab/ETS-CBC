@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ÉTABLISSEMENT CBC — Plateforme SaaS de Gestion d'Entreprise</title>
+    <meta name="description"
+        content="Plateforme professionnelle de gestion financière, comptable, paie et facturation pour ÉTABLISSEMENT CBC.">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <meta name="theme-color" content="#0a0f1d">
+</head>
+
+<body>
+    <!-- ================================================================= -->
+    <!-- PORTAIL D'ACCUEIL & D'IDENTIFICATION SÉCURISÉE ETS CBC            -->
+    <!-- ================================================================= -->
+    <div id="auth-portal-overlay" class="auth-portal-overlay" style="display: none;">
+        <div class="auth-portal-bg-glow"></div>
+        <div class="auth-portal-card">
+            <div class="auth-portal-header">
+                <div class="auth-logo-frame" id="auth-portal-logo">
+                    <span>CBC</span>
+                </div>
+                <h1 class="auth-brand-title">ÉTABLISSEMENT CBC</h1>
+                <p class="auth-brand-subtitle">Système Intégré de Gestion Commerciale, Financière & Ressources Humaines • Bélabo</p>
+            </div>
+
+            <!-- Étape 1 : Choix du Parcours -->
+            <div id="auth-step-role" class="auth-step-panel">
+                <p class="auth-prompt-text">Sélectionnez votre espace d'accès pour continuer :</p>
+                <div class="auth-role-grid">
+                    <button type="button" class="auth-role-card" onclick="CBCApp.selectAuthRole('admin')">
+                        <div class="auth-role-icon admin">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                        </div>
+                        <div class="auth-role-title">Administrateur Principal</div>
+                        <div class="auth-role-desc">Direction Générale, validation des comptes, sécurité & pilotage global</div>
+                    </button>
+                    <button type="button" class="auth-role-card" onclick="CBCApp.selectAuthRole('staff')">
+                        <div class="auth-role-icon staff">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div class="auth-role-title">Personnel / Travailleur</div>
+                        <div class="auth-role-desc">Connexion à votre compte ou demande de première identification</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 2 : Formulaire de Connexion -->
+            <div id="auth-step-login" class="auth-step-panel" style="display: none;">
+                <div class="auth-panel-top">
+                    <button type="button" class="auth-back-btn" onclick="CBCApp.showAuthStep('role')">← Changer de profil</button>
+                    <span class="auth-role-pill" id="auth-login-role-label">Espace Personnel</span>
+                </div>
+                <form id="form-auth-login" onsubmit="CBCApp.handleAuthLogin(event)" class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label">Identifiant ou Adresse E-mail <span class="req">*</span></label>
+                        <input type="text" id="auth-login-user" class="form-control" placeholder="Ex : admin, constant ou votre email" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mot de passe / Code PIN <span class="req">*</span></label>
+                        <input type="password" id="auth-login-pass" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                    <div id="auth-login-error" class="auth-error-box" style="display: none;"></div>
+                    <button type="submit" class="btn-saas btn-saas-primary auth-submit-btn">Se connecter à mon espace</button>
+                </form>
+                <div id="auth-staff-register-link" class="auth-switch-footer" style="display: none;">
+                    <span>Première visite à Établissement CBC ?</span>
+                    <button type="button" class="auth-link-btn" onclick="CBCApp.showAuthStep('register')">Demander la création de mon compte</button>
+                </div>
+            </div>
+
+            <!-- Étape 3 : Première Identification / Demande d'accès (Personnel uniquement) -->
+            <div id="auth-step-register" class="auth-step-panel" style="display: none;">
+                <div class="auth-panel-top">
+                    <button type="button" class="auth-back-btn" onclick="CBCApp.showAuthStep('login')">← Retour à la connexion</button>
+                    <span class="auth-role-pill">Demande d'accès Personnel</span>
+                </div>
+                <form id="form-auth-register" onsubmit="CBCApp.handleAuthRegister(event)" class="auth-form">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Nom <span class="req">*</span></label>
+                            <input type="text" id="reg-lastname" class="form-control" placeholder="Ex : Kamga" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Prénom <span class="req">*</span></label>
+                            <input type="text" id="reg-firstname" class="form-control" placeholder="Ex : Paul" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Adresse E-mail <span class="req">*</span></label>
+                            <input type="email" id="reg-email" class="form-control" placeholder="nom@exemple.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Téléphone <span class="req">*</span></label>
+                            <input type="tel" id="reg-phone" class="form-control" placeholder="+237 6XX XXX XXX" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Poste / Fonction occupée <span class="req">*</span></label>
+                            <input type="text" id="reg-role" class="form-control" placeholder="Ex : Opérateur bureautique" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Identifiant souhaité <span class="req">*</span></label>
+                            <input type="text" id="reg-username" class="form-control" placeholder="Ex : pkamga" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Mot de passe / PIN <span class="req">*</span></label>
+                            <input type="password" id="reg-password" class="form-control" minlength="4" placeholder="Min. 4 caractères" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirmation <span class="req">*</span></label>
+                            <input type="password" id="reg-password-confirm" class="form-control" minlength="4" placeholder="Confirmez" required>
+                        </div>
+                    </div>
+                    <p class="auth-security-note">Note de sécurité : Votre demande sera transmise à l'Administrateur Principal pour validation avant votre première connexion.</p>
+                    <div id="auth-reg-feedback" class="auth-error-box" style="display: none;"></div>
+                    <button type="submit" class="btn-saas btn-saas-primary auth-submit-btn">Envoyer ma demande d'identification</button>
+                </form>
+            </div>
+            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(148,163,184,0.3); text-align: center;">
+                <button type="button" id="auth-cloud-cfg-btn" onclick="CBCApp.openCloudSyncModal()" style="background:none;border:none;color:#60a5fa;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline;">
+                    Configurer / Vérifier la Synchronisation Cloud Supabase
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation SaaS -->
+        <aside class="sidebar" id="app-sidebar">
+            <!-- Zone d'identité officielle -->
+            <div class="sidebar-header">
+                <a href="#" class="brand-wrapper" onclick="CBCApp.navigateTo('dashboard'); return false;">
+                    <div class="logo-display-frame" id="sidebar-logo-frame">
+                        <span id="sidebar-logo-fallback">CBC</span>
+                    </div>
+                    <div class="brand-info">
+                        <span class="brand-name">ÉTABLISSEMENT CBC</span>
+                        <span class="brand-tagline">ERP • Gestion Intégrée</span>
+                    </div>
+                </a>
+                <div class="sidebar-header-actions">
+                    <button class="sidebar-collapse-btn" id="sidebar-toggle-btn" title="Réduire / Agrandir le menu"
+                        onclick="CBCApp.toggleSidebar()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <button class="sidebar-mobile-close-btn" id="sidebar-mobile-close" title="Fermer le menu"
+                        onclick="CBCApp.toggleMobileSidebar()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liens de navigation avec icônes SVG professionnelles (Aucun Emoji) -->
+            <nav class="sidebar-nav">
+                <div class="nav-group-title">PILOTAGE & VIGILANCE</div>
+                <div class="nav-link-item active" data-module="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect width="7" height="9" x="3" y="3" rx="1" />
+                        <rect width="7" height="5" x="14" y="3" rx="1" />
+                        <rect width="7" height="9" x="14" y="12" rx="1" />
+                        <rect width="7" height="5" x="3" y="16" rx="1" />
+                    </svg>
+                    <span class="nav-link-text">Tableau de Bord</span>
+                    <span class="nav-badge-pill danger" id="sidebar-alert-badge">4</span>
+                </div>
+
+                <div class="nav-group-title">GESTION OPÉRATIONNELLE</div>
+                <div class="nav-link-item" data-module="registre">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+                        <path d="M6 6h10" />
+                        <path d="M6 10h10" />
+                    </svg>
+                    <span class="nav-link-text">Registre Journalier</span>
+                </div>
+                <div class="nav-link-item" data-module="recettes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                        <polyline points="16 7 22 7 22 13" />
+                    </svg>
+                    <span class="nav-link-text">Gestion des Recettes</span>
+                </div>
+                <div class="nav-link-item" data-module="depenses">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
+                        <polyline points="16 17 22 17 22 11" />
+                    </svg>
+                    <span class="nav-link-text">Gestion des Dépenses</span>
+                </div>
+
+                <div class="nav-group-title">BILANS & ÉTATS FINANCIERS</div>
+                <div class="nav-link-item" data-module="bilan_mensuel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                        <line x1="16" x2="16" y1="2" y2="6" />
+                        <line x1="8" x2="8" y1="2" y2="6" />
+                        <line x1="3" x2="21" y1="10" y2="10" />
+                    </svg>
+                    <span class="nav-link-text">Bilan Mensuel (12 mois)</span>
+                </div>
+                <div class="nav-link-item" data-module="bilan_annuel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                        <path d="M4 22h16" />
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                    <span class="nav-link-text">Bilan Annuel & Trimestres</span>
+                </div>
+                <div class="nav-link-item" data-module="budget">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                        <circle cx="12" cy="12" r="6" />
+                        <circle cx="12" cy="12" r="2" />
+                    </svg>
+                    <span class="nav-link-text">Budget & Exercice 2027</span>
+                </div>
+
+                <div class="nav-group-title">COMMERCE & TIERS</div>
+                <div class="nav-link-item" data-module="factures">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" x2="8" y1="13" y2="13" />
+                        <line x1="16" x2="8" y1="17" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    <span class="nav-link-text">Factures & Pièces</span>
+                </div>
+                <div class="nav-link-item" data-module="categories">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                    <span class="nav-link-text">Catégories d'Exploitation</span>
+                </div>
+                <div class="nav-link-item" data-module="rapports">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span class="nav-link-text">Personnel & Exports</span>
+                </div>
+
+                <div class="nav-group-title">SYSTÈME & CONTRÔLE</div>
+                <div class="nav-link-item" data-module="parametres">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path
+                            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span class="nav-link-text">Paramètres & Thème</span>
+                </div>
+                <div class="nav-link-item" data-module="super_admin" style="color: #f87171;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span class="nav-link-text">Super Administrateur</span>
+                    <span class="nav-badge-pill danger">DG</span>
+                </div>
+                <div class="nav-link-item" data-module="profil">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="7" r="4" />
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    </svg>
+                    <span class="nav-link-text">Mon Profil Utilisateur</span>
+                    <span class="nav-badge-pill danger" id="sidebar-msg-badge" style="display:none;">0</span>
+                </div>
+                <div class="nav-link-item" data-module="a_propos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="16" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12.01" y2="8" />
+                    </svg>
+                    <span class="nav-link-text">À Propos & Développeur</span>
+                </div>
+                <div class="nav-link-item" data-module="juridique">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span class="nav-link-text">Espace Juridique & CGU</span>
+                </div>
+            </nav>
+
+            <!-- Profil connecté bas de sidebar (Cliquable pour ouvrir le profil) -->
+            <div class="sidebar-user-footer">
+                <div class="sidebar-user-click" onclick="CBCApp.navigateTo('profil')" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;" title="Accéder à mon profil utilisateur">
+                    <div class="user-avatar-mini" id="sidebar-user-avatar">BC</div>
+                    <div class="user-details">
+                        <div class="user-name-title" id="sidebar-user-name">Bertrand Chemta Caleb</div>
+                        <div class="user-role-sub" id="sidebar-user-role">Directeur Général / DG</div>
+                    </div>
+                </div>
+                <button type="button" class="sidebar-logout-btn" onclick="CBCApp.logoutUser()" title="Se déconnecter de la session">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Arrière-plan flou pour tiroir de navigation mobile (Backdrop) -->
+        <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="CBCApp.toggleMobileSidebar()"></div>
+
+        <!-- Zone Principale -->
+        <div class="main-wrapper">
+            <!-- Topbar Header SaaS -->
+            <header class="topbar-saas">
+                <!-- Gauche : Menu hamburger mobile moderne et professionnel -->
+                <div class="topbar-left-zone">
+                    <button class="mobile-menu-toggle-btn" id="mobile-menu-btn" onclick="CBCApp.toggleMobileSidebar()"
+                        aria-label="Menu principal" title="Ouvrir le menu de navigation">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Centre : Titre Principal Centré et Lisible -->
+                <div class="topbar-center-title">
+                    <h1 class="page-main-heading" id="topbar-title">TABLEAU DE BORD</h1>
+                    <p class="page-sub-heading" id="topbar-subtitle">ÉTABLISSEMENT CBC • Pilotage financier et
+                        conformité</p>
+                </div>
+
+                <!-- Droite : Actions, Exercice et Cloche de Notification -->
+                <div class="topbar-right-actions">
+                    <!-- Sélecteur d'exercice étanche -->
+                    <div class="fiscal-year-toggle">
+                        <span>Exercice</span>
+                        <button class="year-toggle-btn active" data-year="2026">2026</button>
+                        <button class="year-toggle-btn" data-year="2027">2027</button>
+                    </div>
+
+                    <!-- Cloche de Notifications Réelle -->
+                    <button type="button" id="topbar-sync-btn" class="sync-status-pill" onclick="CBCApp.handleSyncPillClick()" title="État de la synchronisation centrale Supabase (cliquer pour synchroniser)">
+                        <span class="sync-dot" id="topbar-sync-dot"></span>
+                        <span class="sync-label" id="topbar-sync-label">Local</span>
+                    </button>
+                    <button type="button" id="pwa-install-btn" class="btn-saas btn-saas-outline btn-saas-sm" style="display:none;" onclick="CBCApp.installPWA()" title="Installer ETS CBC sur votre ordinateur ou téléphone">
+                        Installer l'app
+                    </button>
+                    <button class="notification-bell-btn" id="notif-bell-btn" onclick="CBCApp.toggleNotifications()"
+                        title="Alertes et notifications">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="notification-badge-dot" id="notif-count-badge">4</span>
+                    </button>
+
+                    <!-- Tiroir Déroulant de Notifications -->
+                    <div class="notifications-dropdown" id="notifications-panel">
+                        <div class="notif-header">
+                            <span class="notif-title">Notifications & Alertes</span>
+                            <span class="text-xs text-blue-600 font-bold cursor-pointer"
+                                onclick="CBCApp.markAllNotificationsRead()">Tout marquer lu</span>
+                        </div>
+                        <div class="notif-list" id="notif-items-container">
+                            <!-- Rendu dynamique par JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bouton Action Principale Universel (Disponible sur toutes les pages) -->
+                    <button class="btn-saas btn-saas-primary" id="btn-header-new-op"
+                        onclick="CBCApp.openOperationModal()">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Nouvelle Opération</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Contenu dynamique du module -->
+            <main class="content-body-saas" id="main-content-body">
+                <!-- Rendu dynamique par app.js -->
+            </main>
+
+            <!-- Pied de Page Institutionnel Centralisé & Harmonisé (Permanent sur toutes les pages) -->
+            <footer class="app-footer-saas" id="app-footer">
+                <div class="footer-inner-content">
+                    <!-- Niveau 1 : Marque Principale, Version & Vocation -->
+                    <div class="footer-row-brand">
+                        <span class="footer-brand-title">ÉTABLISSEMENT CBC</span>
+                        <span class="footer-badge-version">v2.5.0 Pro</span>
+                        <span class="footer-tagline">Système Intégré de Gestion Commerciale, Financière & Ressources
+                            Humaines</span>
+                    </div>
+
+                    <!-- Niveau 2 : Siège & Concepteur / Maîtrise d'Œuvre -->
+                    <div class="footer-row-meta">
+                        <span>Bélabo, Région de l'Est — Cameroun (en face coordination CAMRAIL)</span>
+                        <span class="footer-sep">•</span>
+                        <span class="footer-credit">Conçu & développé par <strong>Bertrand Chemta Caleb</strong>
+                            (Directeur Général & Développeur)</span>
+                    </div>
+
+                    <!-- Niveau 3 : Liens Juridiques, Sécurité & Contact Rapide -->
+                    <div class="footer-row-links">
+                        <a href="#" class="footer-link" onclick="CBCApp.navigateTo('a_propos'); return false;">À Propos
+                            de l'Application</a>
+                        <span class="footer-sep">•</span>
+                        <a href="#" class="footer-link"
+                            onclick="CBCApp.navigateTo('juridique', 'mentions'); return false;">Mentions Légales</a>
+                        <span class="footer-sep">•</span>
+                        <a href="#" class="footer-link"
+                            onclick="CBCApp.navigateTo('juridique', 'confidentialite'); return false;">Politique de
+                            Confidentialité (Loi 2010/012)</a>
+                        <span class="footer-sep">•</span>
+                        <a href="#" class="footer-link"
+                            onclick="CBCApp.navigateTo('juridique', 'cgu'); return false;">Conditions d'Utilisation</a>
+                        <span class="footer-sep">•</span>
+                        <a href="tel:+237696075660" class="footer-contact-pill"
+                            title="Assistance technique téléphonique Bertrand Chemta Caleb">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                            </svg>
+                            <span>Support : (+237) 696 075 660 / 654 046 792</span>
+                        </a>
+                    </div>
+
+                    <!-- Niveau 4 : Mention de conformité légale & Copyright -->
+                    <div class="footer-row-copyright">
+                        <span>Tous droits réservés © 2026-2027 Établissement CBC. Traçabilité financière
+                            certifiée.</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation Bar SaaS (Bottom) -->
+    <div class="mobile-nav-bar-saas">
+        <button class="mobile-nav-btn active" data-module="dashboard" onclick="CBCApp.navigateTo('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect width="7" height="9" x="3" y="3" rx="1" />
+                <rect width="7" height="5" x="14" y="3" rx="1" />
+                <rect width="7" height="9" x="14" y="12" rx="1" />
+                <rect width="7" height="5" x="3" y="16" rx="1" />
+            </svg>
+            <span>Tableau</span>
+        </button>
+        <button class="mobile-nav-btn" data-module="registre" onclick="CBCApp.navigateTo('registre')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+                <path d="M6 6h10" />
+            </svg>
+            <span>Registre</span>
+        </button>
+        <button class="mobile-nav-btn" data-module="bilan_mensuel" onclick="CBCApp.navigateTo('bilan_mensuel')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            <span>Bilans</span>
+        </button>
+        <button class="mobile-nav-btn" data-module="factures" onclick="CBCApp.navigateTo('factures')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+            </svg>
+            <span>Factures</span>
+        </button>
+        <button class="mobile-nav-btn" data-module="menu" onclick="CBCApp.toggleMobileSidebar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <line x1="4" y1="6" x2="20" y2="6" stroke-width="2.2" stroke-linecap="round" />
+                <line x1="4" y1="12" x2="20" y2="12" stroke-width="2.2" stroke-linecap="round" />
+                <line x1="4" y1="18" x2="20" y2="18" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span>Menu (20)</span>
+        </button>
+    </div>
+
+    <!-- Bouton Flottant Mobile d'Action Rapide (FAB) -->
+    <button class="mobile-fab-action-btn" id="mobile-fab-btn" onclick="CBCApp.openOperationModal()"
+        title="Nouvelle Opération" aria-label="Nouvelle Opération">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+    </button>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 1 : SAISIE CENTRALISÉE D'OPÉRATION FINANCIÈRE (STYLE IMAGE 2) -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="modal-operation" onclick="CBCApp.handleOverlayClick(event, 'modal-operation')">
+        <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="op-modal-title">
+            <!-- Barre d'accentuation dynamique -->
+            <div class="modal-accent-bar recette" id="op-modal-accent"></div>
+
+            <!-- En-tête de formulaire premium -->
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-header-icon-box recette" id="op-modal-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" id="op-modal-title">Enregistrer une Opération Financière</h3>
+                        <p class="modal-subtitle" id="op-modal-subtitle">Saisie centralisée unique avec synchronisation
+                            instantanée du registre, des bilans et du grand livre.</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" type="button" title="Fermer la fenêtre (Échap)"
+                    onclick="CBCApp.closeModal('modal-operation')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Formulaire avec sections numérotées -->
+            <form id="form-operation" onsubmit="CBCApp.submitOperation(event)">
+                <input type="hidden" name="op-nature" id="op-nature-input" value="Recette">
+                <input type="hidden" name="op-edit-id" id="op-edit-id" value="">
+
+                <div class="modal-body">
+                    <!-- SECTION 01 : INFORMATIONS GÉNÉRALES -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">01</span>
+                            <span class="form-section-title">Informations Générales & Responsable</span>
+                        </div>
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label">Date de l'opération <span class="req">*</span></label>
+                                <input type="date" name="op-date" id="op-date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exercice Comptable</label>
+                                <input type="text" id="op-fiscal-year" class="form-control" value="Exercice 2026"
+                                    readonly
+                                    style="background: var(--surface-subtle); font-weight: 700; color: var(--navy-800);">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label class="form-label">Salarié(s) Responsable(s) — Sélection multiple (1 à 4) <span class="req">*</span></label>
+                                <select name="op-employee" id="op-employee" class="form-control" style="display:none;">
+                                    <option value="Constant">Constant</option>
+                                    <option value="Béni">Béni</option>
+                                    <option value="Nancy">Nancy</option>
+                                    <option value="Caleb">Caleb</option>
+                                </select>
+                                <div id="op-participants-box" class="participants-selector-box"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Désignation précise de l'écriture <span
+                                    class="req">*</span></label>
+                            <input type="text" name="op-designation" id="op-designation" class="form-control"
+                                placeholder="ex: Travaux de saisie et impression 150 pages reliées" required>
+                            <span class="form-hint">Indiquez la prestation, le produit vendu ou le motif exact de la
+                                dépense.</span>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 02 : NATURE DE L'OPÉRATION -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">02</span>
+                            <span class="form-section-title">Nature de l'Opération (Flux Financier)</span>
+                        </div>
+                        <div class="nature-toggle-grid">
+                            <div class="nature-card-btn active recette" id="nature-btn-recette"
+                                onclick="CBCApp.setOperationNature('Recette')">
+                                <div class="nature-card-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                                        <polyline points="16 7 22 7 22 13" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="nature-card-title">RECETTE (Encaissement)</div>
+                                    <div class="nature-card-sub">Entrée de trésorerie • Vente ou prestation</div>
+                                </div>
+                            </div>
+                            <div class="nature-card-btn" id="nature-btn-depense"
+                                onclick="CBCApp.setOperationNature('Dépense')">
+                                <div class="nature-card-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
+                                        <polyline points="16 17 22 17 22 11" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="nature-card-title">DÉPENSE (Décaissement)</div>
+                                    <div class="nature-card-sub">Sortie de caisse • Charge d'exploitation</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 03 : INFORMATIONS FINANCIÈRES & MONTANT -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">03</span>
+                            <span class="form-section-title">Informations Financières & Montant</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" id="op-amount-label">
+                                <span>Montant Encaissé (FCFA) <span class="req">*</span></span>
+                                <span
+                                    style="font-size: 11px; color: var(--text-muted); font-weight: normal;">Obligatoire
+                                    • Chiffres uniquement</span>
+                            </label>
+                            <div class="amount-highlight-wrapper recette" id="op-amount-wrapper">
+                                <input type="number" name="op-amount" id="op-amount" class="amount-big-input"
+                                    placeholder="0" min="1" step="1" required>
+                                <span class="currency-pill">FCFA</span>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Catégorie d'Exploitation <span class="req">*</span></label>
+                                <select name="op-category" id="op-category-select" class="form-control" required>
+                                    <!-- Rempli dynamiquement selon Recette / Dépense -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" id="op-partner-label">Client ou Provenance <span
+                                        class="req">*</span></label>
+                                <input type="text" name="op-partner" id="op-partner" class="form-control"
+                                    placeholder="ex: Client comptoir, Société Forestière Bélabo..." required>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Mode de Règlement <span class="req">*</span></label>
+                                <select name="op-payment" id="op-payment" class="form-control" required>
+                                    <option value="Espèces">Espèces (Caisse)</option>
+                                    <option value="Orange Money">Orange Money Cameroun</option>
+                                    <option value="Mobile money">MTN Mobile Money</option>
+                                    <option value="Virement bancaire">Virement bancaire</option>
+                                    <option value="Chèque">Chèque bancaire</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Référence Justificatif / Reçu</label>
+                                <input type="text" name="op-proof" id="op-proof" class="form-control"
+                                    placeholder="ex: REC-2026-0045">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 04 : COMPTABILISATION & CONTRÔLE -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">04</span>
+                            <span class="form-section-title">Comptabilisation & Observations</span>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Statut de validation immédiat</label>
+                                <select name="op-status" id="op-status" class="form-control">
+                                    <option value="Validé">Validé (Comptabilisé immédiatement)</option>
+                                    <option value="Brouillon">Brouillon (À vérifier ultérieurement)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Observation ou note contextuelle</label>
+                                <input type="text" name="op-notes" id="op-notes" class="form-control"
+                                    placeholder="Commentaire optionnel">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pied de formulaire avec actions claires et accessibles sur tous écrans -->
+                <div class="modal-footer modal-footer-pro">
+                    <div class="modal-footer-left">
+                        <button type="button" class="btn-modal-cancel"
+                            onclick="CBCApp.closeModal('modal-operation')">Annuler</button>
+                        <button type="button" class="btn-modal-danger" id="btn-delete-op" style="display: none;"
+                            onclick="CBCApp.deleteCurrentOperation()">Supprimer</button>
+                    </div>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn-modal-draft" id="btn-draft-op"
+                            onclick="CBCApp.saveOperationAsDraft()">Enregistrer comme brouillon</button>
+                        <button type="button" class="btn-modal-secondary" id="btn-save-add-op"
+                            onclick="CBCApp.submitOperation(event, true)">
+                            Enregistrer &amp; Ajouter
+                        </button>
+                        <button type="submit" class="btn-modal-submit" id="btn-submit-op">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span>Valider &amp; Synchroniser</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 2 : NOUVELLE FACTURE MULTI-LIGNES TOUTES ACTIVITÉS (B6:F46) -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="modal-facture" onclick="CBCApp.handleOverlayClick(event, 'modal-facture')">
+        <div class="modal-container" role="dialog" aria-modal="true" style="max-width: 820px;">
+            <div class="modal-accent-bar" style="background: linear-gradient(90deg, #1e40af, #3b82f6);"></div>
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-header-icon-box"
+                        style="background: var(--blue-light); color: var(--blue-primary);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                            <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" id="fac-modal-title">Créer une Facture Commerciale Multi-Lignes</h3>
+                        <p class="modal-subtitle">Génération professionnelle pour toutes les activités d'ÉTABLISSEMENT
+                            CBC (Format A4 Bélabo).</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" type="button" onclick="CBCApp.closeModal('modal-facture')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="form-facture" onsubmit="CBCApp.submitInvoice(event)">
+                <input type="hidden" name="fac-edit-id" id="fac-edit-id" value="">
+                <div class="modal-body">
+                    <!-- SECTION 01 : INFORMATIONS CLIENT & DATES -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">01</span>
+                            <span class="form-section-title">Destinataire & Paramètres de Facturation</span>
+                        </div>
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label">Type de Document <span class="req">*</span></label>
+                                <select name="fac-type" id="fac-type" class="form-control" required>
+                                    <option value="Facture client">Facture Définitive Client (FAC)</option>
+                                    <option value="Facture proforma">Facture Proforma / Devis</option>
+                                    <option value="Reçu d'encaissement">Reçu de Règlement</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date d'Émission <span class="req">*</span></label>
+                                <input type="date" name="fac-date" id="fac-date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date d'Échéance</label>
+                                <input type="date" name="fac-due" id="fac-due" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Nom du Client / Société / Destinataire <span
+                                        class="req">*</span></label>
+                                <input type="text" name="fac-recipient" id="fac-recipient" class="form-control"
+                                    placeholder="ex: Société Forestière Bélabo, Mairie de Bélabo..." required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Contact / Téléphone ou Ville</label>
+                                <input type="text" name="fac-contact" id="fac-contact" class="form-control"
+                                    placeholder="ex: +237 600000000 • Bélabo Centre">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 02 : PRESTATIONS & ARTICLES MULTI-LIGNES -->
+                    <div class="form-section">
+                        <div class="form-section-header"
+                            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="form-section-num">02</span>
+                                <span class="form-section-title">Lignes d'Articles & Prestations Facturées</span>
+                            </div>
+                            <button type="button" class="btn-saas btn-saas-outline btn-saas-sm"
+                                onclick="CBCApp.addInvoiceItemRow()" style="padding: 4px 10px; font-size: 11px;">
+                                + Ajouter une prestation
+                            </button>
+                        </div>
+
+                        <div class="invoice-lines-editor" id="invoice-lines-container">
+                            <!-- Les lignes de facturation sont injectées ici dynamiquement -->
+                        </div>
+                    </div>
+
+                    <!-- SECTION 03 : DÉCOMPTE FINANCIER & RÈGLEMENTS -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">03</span>
+                            <span class="form-section-title">Décompte Financier, Acompte & Reste à Payer</span>
+                        </div>
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label">Total Calculé TTC (FCFA)</label>
+                                <input type="number" name="fac-total-calc" id="fac-total-calc" class="form-control"
+                                    value="0" readonly
+                                    style="background: var(--surface-subtle); font-weight: 900; color: var(--navy-950); font-size: 15px;">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Acompte déjà Encaissé (FCFA)</label>
+                                <input type="number" name="fac-paid" id="fac-paid" class="form-control" value="0"
+                                    min="0" oninput="CBCApp.updateInvoiceTotals()">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Reste à Régler (FCFA)</label>
+                                <input type="number" name="fac-remaining" id="fac-remaining" class="form-control"
+                                    value="0" readonly
+                                    style="background: var(--surface-subtle); font-weight: 900; color: var(--red-expense); font-size: 15px;">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Mode de Règlement <span class="req">*</span></label>
+                                <select name="fac-payment" id="fac-payment" class="form-control" required>
+                                    <option value="Espèces">Espèces (Caisse)</option>
+                                    <option value="Orange Money">Orange Money Cameroun</option>
+                                    <option value="Mobile money">MTN Mobile Money</option>
+                                    <option value="Virement bancaire">Virement bancaire</option>
+                                    <option value="Chèque">Chèque bancaire</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label class="form-label">Salarié(s) Émetteur(s) — Sélection multiple <span
+                                        class="req">*</span></label>
+                                <select name="fac-employee" id="fac-employee" class="form-control" style="display:none;">
+                                    <option value="Constant">Constant</option>
+                                    <option value="Béni">Béni</option>
+                                    <option value="Nancy">Nancy</option>
+                                    <option value="Caleb" selected>Caleb</option>
+                                </select>
+                                <div id="fac-participants-box" class="participants-selector-box"></div>
+                            </div>
+                        </div>
+
+                        <!-- Option pour éviter les doubles comptabilisations -->
+                        <div
+                            style="background: var(--surface-bg); border-radius: 10px; padding: 12px 16px; border: 1px solid var(--border-main); display: flex; align-items: center; gap: 12px; margin-top: 6px;">
+                            <input type="checkbox" id="fac-sync-registry" name="fac-sync-registry" checked
+                                style="width: 18px; height: 18px; cursor: pointer;">
+                            <label for="fac-sync-registry"
+                                style="font-size: 12px; font-weight: 700; color: var(--navy-900); cursor: pointer;">
+                                Synchroniser l'acompte encaissé dans le Registre Journalier (Comptabilisation
+                                automatique sans double saisie)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 04 : OBSERVATIONS -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">04</span>
+                            <span class="form-section-title">Conditions de Règlement & Mentions Légales</span>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" name="fac-notes" id="fac-notes" class="form-control"
+                                placeholder="ex: Bon pour accord • Règlement à réception ou sous 15 jours • Bélabo">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-pro">
+                    <div class="modal-footer-left">
+                        <button type="button" class="btn-modal-cancel"
+                            onclick="CBCApp.closeModal('modal-facture')">Annuler</button>
+                        <button type="button" class="btn-modal-danger" id="btn-delete-fac" style="display: none;"
+                            onclick="CBCApp.deleteCurrentInvoice()">Supprimer</button>
+                    </div>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn-modal-draft" id="btn-draft-fac"
+                            onclick="CBCApp.saveInvoiceAsDraft()">Enregistrer comme brouillon</button>
+                        <button type="submit" class="btn-modal-submit" id="btn-submit-fac">Valider &amp; Synchroniser</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 3 : GESTION D'UN COLLABORATEUR RH -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="modal-employee" onclick="CBCApp.handleOverlayClick(event, 'modal-employee')">
+        <div class="modal-container" role="dialog" aria-modal="true" style="max-width: 580px;">
+            <div class="modal-accent-bar" style="background: linear-gradient(90deg, #10b981, #059669);"></div>
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-header-icon-box"
+                        style="background: var(--green-light); color: var(--green-dark);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" id="emp-modal-title">Fiche Collaborateur</h3>
+                        <p class="modal-subtitle">Gestion du profil salarié et du statut contractuel.</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" type="button" onclick="CBCApp.closeModal('modal-employee')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="form-employee" onsubmit="CBCApp.submitEmployee(event)">
+                <input type="hidden" name="emp-id" id="emp-id" value="">
+                <div class="modal-body">
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">01</span>
+                            <span class="form-section-title">Identité & Coordonnées</span>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Nom Complet du Collaborateur <span class="req">*</span></label>
+                                <input type="text" name="emp-name" id="emp-name" class="form-control"
+                                    placeholder="ex: Constant" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Professionnel</label>
+                                <input type="email" name="emp-email" id="emp-email" class="form-control"
+                                    placeholder="ex: constant@cbc.cm">
+                            </div>
+                        </div>
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label">Numéro de Téléphone</label>
+                                <input type="text" name="emp-phone" id="emp-phone" class="form-control"
+                                    placeholder="+237 600000000">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date d'Intégration / Embauche</label>
+                                <input type="date" name="emp-hire" id="emp-hire" class="form-control"
+                                    value="2026-01-01">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date de Sortie (si départ)</label>
+                                <input type="date" name="emp-exit" id="emp-exit" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <span class="form-section-num">02</span>
+                            <span class="form-section-title">Fonction & Statut Contractuel</span>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Fonction / Rôle RH <span class="req">*</span></label>
+                                <input type="text" name="emp-role" id="emp-role" class="form-control"
+                                    placeholder="ex: Opérateur bureautique" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Statut Officiel <span class="req">*</span></label>
+                                <select name="emp-status" id="emp-status" class="form-control" required>
+                                    <option value="ACTIF">ACTIF (En poste)</option>
+                                    <option value="NON ACTIF">NON ACTIF (Inactif / Départ)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Responsabilités & Missions Affectées</label>
+                            <input type="text" name="emp-responsibilities" id="emp-responsibilities" class="form-control" placeholder="ex: Reprographie, saisie, accueil client...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Compétences Clés</label>
+                            <input type="text" name="emp-skills" id="emp-skills" class="form-control" placeholder="ex: Bureautique, Facturation, Maintenance">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel"
+                        onclick="CBCApp.closeModal('modal-employee')">Annuler</button>
+                    <button type="submit" class="btn-modal-submit">Enregistrer le Profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 4 : FICHE COMPLÈTE & DÉTAILS D'ÉCRITURE (POUR MOBILE / SMARTPHONE) -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="modal-operation-details"
+        onclick="CBCApp.handleOverlayClick(event, 'modal-operation-details')">
+        <div class="modal-container" role="dialog" aria-modal="true" style="max-width: 620px;">
+            <div class="modal-accent-bar" id="detail-modal-accent"
+                style="background: linear-gradient(90deg, #2563eb, #3b82f6);"></div>
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-header-icon-box" id="detail-modal-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" id="detail-modal-title">Fiche Détails d'Écriture</h3>
+                        <p class="modal-subtitle" id="detail-modal-subtitle">Consultation intégrale de l'opération sur
+                            smartphone</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" type="button" title="Fermer"
+                    onclick="CBCApp.closeModal('modal-operation-details')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="detail-modal-body">
+                <!-- Rendu dynamique par CBCApp.showOperationDetails -->
+            </div>
+            <div class="modal-footer modal-footer-pro">
+                <div id="detail-modal-actions" class="modal-footer-left" style="flex-wrap: wrap;"></div>
+                <div class="modal-footer-right">
+                    <button type="button" class="btn-modal-cancel"
+                        onclick="CBCApp.closeModal('modal-operation-details')">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 5 : AJOUT D'UNE CATÉGORIE D'EXPLOITATION (RESPONSIVE)       -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="modal-category" onclick="CBCApp.handleOverlayClick(event, 'modal-category')">
+        <div class="modal-container" role="dialog" aria-modal="true" style="max-width: 520px;">
+            <div class="modal-accent-bar" style="background: linear-gradient(90deg, #1d4ed8, #2563eb);"></div>
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-header-icon-box" style="background: var(--blue-light); color: var(--blue-primary);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title">Ajouter une Catégorie d'Exploitation</h3>
+                        <p class="modal-subtitle">Disponible immédiatement dans le Registre, les Factures et les Bilans.</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" type="button" title="Fermer" onclick="CBCApp.closeModal('modal-category')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="form-category" onsubmit="CBCApp.submitCategoryModal(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Nom de la Catégorie <span class="req">*</span></label>
+                        <input type="text" id="cat-name" class="form-control" placeholder="ex: Vente accessoires informatiques" required>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Nature <span class="req">*</span></label>
+                            <select id="cat-type" class="form-control" onchange="CBCApp.toggleCategoryCASelect(this.value)" required>
+                                <option value="Recette">Recette (Encaissement)</option>
+                                <option value="Dépense">Dépense (Charge)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Groupe d'Exploitation</label>
+                            <input type="text" id="cat-group" class="form-control" value="Prestations & Ventes" placeholder="ex: Variable, Fixe, Ventes">
+                        </div>
+                    </div>
+                    <div class="form-group" id="cat-inca-wrap">
+                        <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--navy-900); cursor: pointer;">
+                            <input type="checkbox" id="cat-in-ca" checked style="width: 18px; height: 18px;">
+                            <span>Inclure dans le Chiffre d'Affaires (CA)</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-pro">
+                    <div class="modal-footer-left">
+                        <button type="button" class="btn-modal-cancel" onclick="CBCApp.closeModal('modal-category')">Annuler</button>
+                    </div>
+                    <div class="modal-footer-right">
+                        <button type="submit" class="btn-modal-submit">Enregistrer la Catégorie</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6 : CONFIGURATION SYNCHRONISATION CENTRALE SUPABASE -->
+    <div class="modal-overlay" id="modal-cloud-sync" onclick="CBCApp.handleOverlayClick(event, 'modal-cloud-sync')">
+        <div class="modal-container" role="dialog" aria-modal="true" style="max-width: 580px;">
+            <div class="modal-accent-bar" style="background: linear-gradient(90deg, #059669, #2563eb);"></div>
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-header-icon-box" style="background: #dcfce7; color: #059669;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title">Synchronisation Centrale Cloud (Supabase)</h3>
+                        <p class="modal-subtitle">Partage temps réel et hors-ligne entre l'Administrateur et les 4 salariés.</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" type="button" title="Fermer" onclick="CBCApp.closeModal('modal-cloud-sync')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="form-cloud-sync" onsubmit="CBCApp.saveCloudSyncSettings(event)">
+                <div class="modal-body">
+                    <div id="cloud-sync-live-status" style="background:var(--surface-bg);border:1px solid var(--border-main);border-radius:10px;padding:12px;font-size:12.5px;margin-bottom:12px;">
+                        Statut : <strong>Non configuré</strong>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Supabase Project URL <span class="req">*</span></label>
+                        <input type="url" id="cloud-sb-url" class="form-control" placeholder="https://xxxxxxxxxxxx.supabase.co" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Supabase Anon Public Key <span class="req">*</span></label>
+                        <input type="text" id="cloud-sb-key" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIs..." required>
+                    </div>
+                    <div id="cloud-share-link-box" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;margin-top:8px;">
+                        <div style="font-size:11.5px;font-weight:800;color:#1e40af;margin-bottom:6px;">Lien d'activation rapide pour les téléphones de l'équipe (Constant, Béni, Nancy) :</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input type="text" id="cloud-share-url-input" class="form-control" style="flex:1;min-width:180px;font-size:11px;" readonly>
+                            <button type="button" class="btn-saas btn-saas-outline btn-saas-sm" onclick="CBCApp.copyCloudShareLink()">Copier le lien</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-pro">
+                    <div class="modal-footer-left">
+                        <button type="button" class="btn-modal-cancel" onclick="CBCApp.closeModal('modal-cloud-sync')">Fermer</button>
+                        <button type="button" class="btn-modal-secondary" onclick="CBCApp.testCloudSyncConnection()">Tester Connexion</button>
+                    </div>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn-modal-secondary" onclick="CBCApp.triggerManualSync()">Synchroniser Maintenant</button>
+                        <button type="submit" class="btn-modal-submit">Enregistrer &amp; Activer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ZONE D'IMPRESSION DÉDIÉE HAUTE DÉFINITION (FORMAT A4 EXCLUSIF) -->
+    <div id="invoice-print-container" style="display: none;"></div>
+
+    <!-- Conteneur Toast Notifications Système -->
+    <div class="saas-toast-container" id="toast-container"></div>
+
+    <!-- Scripts de l'Application -->
+    
+    
+    <script src="js/data.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+
+</html>

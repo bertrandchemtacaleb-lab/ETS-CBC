@@ -1,0 +1,20 @@
+{
+  "name": "ETS CBC — Gestion d'Entreprise",
+  "short_name": "ETS CBC",
+  "description": "Plateforme SaaS officielle de gestion financière, commerciale, paie et facturation — Établissement CBC (Bélabo)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0f1d",
+  "theme_color": "#0f172a",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
